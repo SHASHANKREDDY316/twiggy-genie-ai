@@ -1,0 +1,43 @@
+{
+  "name": "twiggy-genie-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Twiggy Genie - AI Food Ordering System with Authenticated Streamable HTTP MCP Server",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace=@twiggy/server run dev",
+    "dev:web": "npm --workspace=@twiggy/web run dev",
+    "build": "npm --workspace=@twiggy/shared run build && npm --workspace=@twiggy/server run build && npm --workspace=@twiggy/web run build",
+    "typecheck": "npm --workspace=@twiggy/shared run typecheck && npm --workspace=@twiggy/server run typecheck && npm --workspace=@twiggy/web run typecheck",
+    "lint": "eslint packages apps tests evals scripts --ext .ts,.tsx",
+    "db:generate": "prisma generate --schema=prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "db:migrate:deploy": "prisma migrate deploy --schema=prisma/schema.prisma",
+    "db:seed": "tsx prisma/seed.ts",
+    "dataset:import": "tsx scripts/import-dataset.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:security": "vitest run tests/security",
+    "eval": "tsx evals/run-evals.ts",
+    "mcp:demo": "tsx scripts/mcp-client-demo.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "prisma": "6.19.3",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.9"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "dotenv": "^16.4.7"
+  }
+}

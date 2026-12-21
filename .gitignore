@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+coverage/
+playwright-report/
+test-results/
+evals/results/*.json
+evals/results/*.md
+!evals/results/.gitkeep
+*.log
+.DS_Store

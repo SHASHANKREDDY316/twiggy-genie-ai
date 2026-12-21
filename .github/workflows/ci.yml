@@ -1,0 +1,67 @@
+name: CI Validation & Security Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: twiggy_genie_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/twiggy_genie_test?schema=public
+      JWT_SECRET: ci-test-jwt-secret-must-be-at-least-32-chars
+      COOKIE_SECRET: ci-test-cookie-secret-must-be-32-chars
+      ORDER_STEP_INTERVAL_MS: 200
+      ALLOW_DETERMINISTIC_AGENT_FALLBACK: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client and push schema
+        run: |
+          npm run db:generate
+          npx prisma db push --schema=prisma/schema.prisma
+
+      - name: Seed test fixtures
+        run: npm run db:seed -- --fixtures
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit, Integration, and Security Tests
+        run: npm test
+
+      - name: Run Automated Safety Evaluations
+        run: npm run eval
