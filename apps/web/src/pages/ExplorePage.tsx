@@ -158,6 +158,19 @@ export function ExplorePage() {
         <div className="py-12 text-center text-sm text-stone-500">
           Loading eligible restaurants...
         </div>
+      ) : (data?.restaurants ?? []).length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-stone-200 bg-white p-10 text-center">
+          <p className="font-display text-base font-bold text-stone-800">
+            No matching restaurants found
+          </p>
+          <p className="mt-1 text-xs text-stone-500">
+            Try clearing filters, switching your city/diet in Profile, or verify on{" "}
+            <Link to="/developer" className="font-semibold text-orange-600 underline">
+              MCP / Dev
+            </Link>{" "}
+            that catalogue restaurants are seeded.
+          </p>
+        </div>
       ) : (
         <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {(data?.restaurants ?? []).map((rest) => (

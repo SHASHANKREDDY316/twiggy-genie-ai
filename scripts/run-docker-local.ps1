@@ -7,14 +7,14 @@ if (Test-Path "C:\Program Files\nodejs") {
   $env:Path = "C:\Program Files\nodejs;" + $env:Path
 }
 
-Write-Host "1/5 Stopping any stale containers/volumes..." -ForegroundColor Cyan
+Write-Host "1/6 Stopping any stale Docker containers/volumes..." -ForegroundColor Cyan
 docker compose down -v
 
-Write-Host "2/5 Building and starting db, api (4000), and web (5173)..." -ForegroundColor Cyan
+Write-Host "2/6 Building and starting db, api (4000), and web (5173)..." -ForegroundColor Cyan
 docker compose up --build -d
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "3/5 Waiting for API health check at http://localhost:4000/health ..." -ForegroundColor Cyan
+Write-Host "3/6 Waiting for API health check at http://localhost:4000/health ..." -ForegroundColor Cyan
 $ready = $false
 for ($i = 0; $i -lt 30; $i++) {
   try {
@@ -33,11 +33,19 @@ if (-not $ready) {
   exit 1
 }
 
-Write-Host "4/5 Seeding fixture restaurants, dishes, and demo user..." -ForegroundColor Cyan
-docker compose exec api npm run db:seed -- --fixtures
+Write-Host "4/6 Seeding fixture restaurants, dishes, and demo user..." -ForegroundColor Cyan
+docker compose exec api npx tsx prisma/seed.ts --fixtures
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "5/5 Verifying Streamable HTTP MCP endpoint via mcp:demo..." -ForegroundColor Cyan
+Write-Host "5/6 Verifying seeded catalogue via /health ..." -ForegroundColor Cyan
+$healthAfter = Invoke-RestMethod -Uri "http://localhost:5173/health" -TimeoutSec 5
+Write-Host ("Health status: {0}, restaurants: {1}, dishes: {2}" -f $healthAfter.status, $healthAfter.catalogue.restaurants, $healthAfter.catalogue.dishes) -ForegroundColor Yellow
+if ([int]$healthAfter.catalogue.restaurants -le 0) {
+  Write-Error "Catalogue still has 0 restaurants! Check if an older non-Docker server is occupying port 5173 or 4000."
+  exit 1
+}
+
+Write-Host "6/6 Verifying Streamable HTTP MCP endpoint via mcp:demo..." -ForegroundColor Cyan
 docker compose exec -e TWIGGY_BASE_URL=http://localhost:4000 api npm run mcp:demo
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
