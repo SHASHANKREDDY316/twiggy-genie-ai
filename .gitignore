@@ -12,3 +12,5 @@ evals/results/*.md
 !evals/results/.gitkeep
 *.log
 .DS_Store
+.pgdata/
+*.tsbuildinfo

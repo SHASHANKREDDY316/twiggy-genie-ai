@@ -150,6 +150,7 @@ const CartOutputSchema = z.object({
   totalPaise: z.number(),
   totalRupees: z.number(),
   estimatedEtaMinutes: z.number().nullable(),
+  etaDetails: z.record(z.string(), z.unknown()).nullable(),
   requiresHighValueConfirmation: z.boolean(),
   warnings: z.array(z.string()),
   isOrderable: z.boolean(),
@@ -170,6 +171,7 @@ const PreviewOrderOutputSchema = z.object({
   totalPaise: z.number(),
   totalRupees: z.number(),
   estimatedEtaMinutes: z.number(),
+  etaDetails: z.record(z.string(), z.unknown()),
   dietaryValidationPassed: z.boolean(),
   allergenValidationPassed: z.boolean(),
   requiresHighValueConfirmation: z.boolean(),
@@ -200,6 +202,7 @@ const CancelOrderOutputSchema = z.object({
   orderId: z.string(),
   status: z.string(),
   reason: z.string(),
+  order: OrderOutputSchema.optional(),
 });
 
 export function buildTwiggyMcpServer(ctx: McpRequestContext): McpServer {

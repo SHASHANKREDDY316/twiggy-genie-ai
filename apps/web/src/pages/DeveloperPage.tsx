@@ -44,7 +44,8 @@ export function DeveloperPage() {
     setCopied(true);
   };
 
-  const mcpEndpoint = `${window.location.origin}/mcp`;
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || window.location.origin;
+  const mcpEndpoint = `${baseUrl}/mcp`;
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -81,7 +82,7 @@ export function DeveloperPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-bold text-stone-900">
-              Evaluation Bearer Token (`POST /api/eval/token`)
+              Evaluation Bearer Token (<code>POST /api/eval/token</code>)
             </h2>
             <p className="mt-1 text-xs text-stone-500">
               Creates an isolated test user with persisted profile and returns a

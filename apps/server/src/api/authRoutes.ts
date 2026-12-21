@@ -15,15 +15,20 @@ import {
   signSessionJwt,
 } from "../auth/tokens.js";
 import { requireAuth, SESSION_COOKIE_NAME } from "../auth/middleware.js";
-import { env } from "../config/env.js";
 
 export const authRouter = Router();
 
-function setSessionCookie(res: import("express").Response, token: string) {
+function setSessionCookie(
+  req: import("express").Request,
+  res: import("express").Response,
+  token: string,
+) {
+  const isHttps =
+    req.secure || req.headers["x-forwarded-proto"] === "https";
   res.cookie(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: env.nodeEnv === "production" ? "none" : "lax",
-    secure: env.nodeEnv === "production",
+    sameSite: isHttps ? "none" : "lax",
+    secure: isHttps,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   });
@@ -88,7 +93,7 @@ authRouter.post("/auth/signup", async (req, res, next) => {
     });
 
     const jwtToken = signSessionJwt(user.id);
-    setSessionCookie(res, jwtToken);
+    setSessionCookie(req, res, jwtToken);
 
     res.status(201).json({
       user: {
@@ -138,7 +143,7 @@ authRouter.post("/auth/login", async (req, res, next) => {
     }
 
     const jwtToken = signSessionJwt(user.id);
-    setSessionCookie(res, jwtToken);
+    setSessionCookie(req, res, jwtToken);
 
     res.json({
       user: {
@@ -153,11 +158,13 @@ authRouter.post("/auth/login", async (req, res, next) => {
   }
 });
 
-authRouter.post("/auth/logout", (_req, res) => {
+authRouter.post("/auth/logout", (req, res) => {
+  const isHttps =
+    req.secure || req.headers["x-forwarded-proto"] === "https";
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
-    sameSite: env.nodeEnv === "production" ? "none" : "lax",
-    secure: env.nodeEnv === "production",
+    sameSite: isHttps ? "none" : "lax",
+    secure: isHttps,
     path: "/",
   });
   res.json({ ok: true });

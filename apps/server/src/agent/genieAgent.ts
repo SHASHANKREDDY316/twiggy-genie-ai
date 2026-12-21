@@ -590,18 +590,48 @@ export async function runGenieTurn(params: {
       });
 
       let currentInput: Interactions.Step[] = historySteps;
+      let previousInteractionId: string | undefined;
       let loops = 0;
+      const modelCandidates = Array.from(
+        new Set([
+          env.geminiModel,
+          "gemini-3.5-flash-lite",
+          "gemini-3.1-flash-lite",
+        ]),
+      );
+      let activeModelIndex = 0;
 
       while (loops < 8) {
         loops++;
-        const stream = await ai.interactions.create({
-          model: env.geminiModel,
-          system_instruction: systemInstruction,
-          tools: GENIE_TOOLS,
-          input: currentInput,
-          store: false,
-          stream: true,
-        });
+        let stream: AsyncIterable<Interactions.InteractionSSEEvent>;
+        while (true) {
+          const modelName = modelCandidates[activeModelIndex];
+          try {
+            stream = await ai.interactions.create({
+              model: modelName,
+              system_instruction: systemInstruction,
+              tools: GENIE_TOOLS,
+              ...(previousInteractionId
+                ? { previous_interaction_id: previousInteractionId }
+                : {}),
+              input: currentInput,
+              store: true,
+              stream: true,
+            });
+            break;
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            const isTransient =
+              /\b(429|503|500)\b|service_unavailable|high demand|overloaded/i.test(
+                msg,
+              );
+            if (isTransient && activeModelIndex + 1 < modelCandidates.length) {
+              activeModelIndex++;
+              continue;
+            }
+            throw err;
+          }
+        }
 
         const functionCalls: Array<{
           id: string;
@@ -611,9 +641,23 @@ export async function runGenieTurn(params: {
         }> = [];
         let activeCallIndex = -1;
         let roundText = "";
+        let streamTransientError = false;
+        let roundInteractionId: string | undefined;
 
         for await (const event of stream) {
-          if (event.event_type === "step.start") {
+          if (event.event_type === "interaction.created") {
+            roundInteractionId = event.interaction?.id ?? roundInteractionId;
+          } else if (event.event_type === "error") {
+            const errMsg = String(event.error?.message ?? "");
+            if (
+              /\b(429|503)\b|service_unavailable|high demand/i.test(errMsg) &&
+              activeModelIndex + 1 < modelCandidates.length
+            ) {
+              streamTransientError = true;
+              break;
+            }
+            throw new AppError(502, "GEMINI_STREAM_ERROR", errMsg || "Gemini stream error");
+          } else if (event.event_type === "step.start") {
             if (event.step.type === "function_call") {
               functionCalls.push({
                 id: event.step.id,
@@ -640,6 +684,7 @@ export async function runGenieTurn(params: {
                 event.delta.arguments ?? "";
             }
           } else if (event.event_type === "interaction.completed") {
+            roundInteractionId = event.interaction?.id ?? roundInteractionId;
             const u = event.interaction?.usage;
             if (u) {
               usageTotals.inputTokens += u.total_input_tokens ?? 0;
@@ -649,13 +694,22 @@ export async function runGenieTurn(params: {
           }
         }
 
+        if (
+          (streamTransientError || (!roundText.trim() && functionCalls.length === 0)) &&
+          activeModelIndex + 1 < modelCandidates.length
+        ) {
+          activeModelIndex++;
+          loops--;
+          continue;
+        }
+
         if (functionCalls.length === 0) {
           finalReply = roundText.trim();
           break;
         }
 
-        // Append model steps & execute each tool
-        const nextSteps: Interactions.Step[] = [...currentInput];
+        // Send only function_result steps with previous_interaction_id so server preserves thought_signature
+        const nextResultSteps: Interactions.Step[] = [];
         for (const fc of functionCalls) {
           let parsedArgs: Record<string, unknown> = fc.argsObj ?? {};
           if (!fc.argsObj && fc.argsText) {
@@ -665,22 +719,17 @@ export async function runGenieTurn(params: {
               parsedArgs = {};
             }
           }
-          nextSteps.push({
-            type: "function_call",
-            id: fc.id,
-            name: fc.name,
-            arguments: parsedArgs,
-          });
 
           const result = await executeTool(fc.name, parsedArgs);
-          nextSteps.push({
+          nextResultSteps.push({
             type: "function_result",
             name: fc.name,
             call_id: fc.id,
             result: JSON.stringify(result.data),
           });
         }
-        currentInput = nextSteps;
+        previousInteractionId = roundInteractionId;
+        currentInput = nextResultSteps;
       }
 
       if (!finalReply) {
@@ -811,6 +860,20 @@ async function runDeterministicFallback(ctx: {
     return emit(
       `Order ${String(placed.data.orderId)} has been placed with status ${String(placed.data.status)} (Total ₹${String(placed.data.totalRupees)}, simulated ETA ${String(placed.data.estimatedMinutes)} min).`,
     );
+  }
+
+  if (ctx.userExplicitConfirm && !ctx.session.lastConfirmationId) {
+    const cartRes = await ctx.executeTool("view_cart", {});
+    const items = Array.isArray(cartRes.data.items) ? cartRes.data.items : [];
+    if (items.length > 0) {
+      const prev = await ctx.executeTool("preview_order", {});
+      if (prev.isError) {
+        return emit(`Cannot preview order: ${String(prev.data.message)}`);
+      }
+      return emit(
+        `Here is your order preview (Total ₹${String(prev.data.totalRupees)}, simulated ETA ${String(prev.data.estimatedEtaMinutes)} min). Reply "Yes, confirm" to place the order.`,
+      );
+    }
   }
 
   if (/\b(track|status|where is my order)\b/i.test(lower) && ctx.session.lastOrderId) {
