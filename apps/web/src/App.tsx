@@ -1,9 +1,8 @@
 import { useEffect } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Navbar } from "./components/Navbar";
 import { LandingPage } from "./pages/LandingPage";
-import { AuthPage } from "./pages/AuthPage";
 import { GenieDashboardPage } from "./pages/GenieDashboardPage";
 import { ExplorePage } from "./pages/ExplorePage";
 import { ProfilePage } from "./pages/ProfilePage";
@@ -33,7 +32,7 @@ function AppShell() {
       <main>
         <Routes>
           <Route path="/" element={<LandingPage />} />
-          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/auth" element={<Navigate to="/genie" replace />} />
           <Route path="/genie" element={<GenieDashboardPage />} />
           <Route path="/explore" element={<ExplorePage />} />
           <Route path="/profile" element={<ProfilePage />} />

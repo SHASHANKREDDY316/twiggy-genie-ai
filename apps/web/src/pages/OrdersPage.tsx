@@ -7,7 +7,7 @@ import { useAuthStore } from "../stores/useAuthStore";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 
 export function OrdersPage() {
-  const { user } = useAuthStore();
+  const { user, loading: authLoading, fetchMe } = useAuthStore();
   const { id } = useParams();
 
   const { data, refetch } = useQuery<{
@@ -29,7 +29,11 @@ export function OrdersPage() {
     const status = String(activeOrder.status);
     if (status === "DELIVERED" || status === "CANCELLED") return;
 
-    const es = new EventSource(`/api/orders/${String(activeOrder.orderId)}/stream`, {
+    const tok = localStorage.getItem("tg_eval_bearer");
+    const streamUrl = tok
+      ? `/api/orders/${String(activeOrder.orderId)}/stream?token=${encodeURIComponent(tok)}`
+      : `/api/orders/${String(activeOrder.orderId)}/stream`;
+    const es = new EventSource(streamUrl, {
       withCredentials: true,
     });
     es.addEventListener("status", () => {
@@ -39,16 +43,25 @@ export function OrdersPage() {
     return () => es.close();
   }, [activeOrder?.orderId, activeOrder?.status, refetch]);
 
+  if (authLoading) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-stone-500">
+        Loading orders...
+      </div>
+    );
+  }
+
   if (!user) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <p className="text-stone-600">Sign in to view and track your orders.</p>
-        <Link
-          to="/auth"
+        <p className="text-stone-600">Could not reach the orders API.</p>
+        <button
+          type="button"
+          onClick={() => void fetchMe()}
           className="mt-4 inline-block rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white"
         >
-          Sign in
-        </Link>
+          Retry
+        </button>
       </div>
     );
   }

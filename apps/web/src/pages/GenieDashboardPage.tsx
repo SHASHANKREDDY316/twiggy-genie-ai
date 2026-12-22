@@ -46,7 +46,7 @@ const QUICK_PROMPTS = [
 ];
 
 export function GenieDashboardPage() {
-  const { user, loading: authLoading } = useAuthStore();
+  const { user, loading: authLoading, error: authError, fetchMe } = useAuthStore();
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
 
@@ -85,7 +85,11 @@ export function GenieDashboardPage() {
   // Live SSE tracking for recently placed order (G3)
   useEffect(() => {
     if (!activeOrderId) return;
-    const es = new EventSource(`/api/orders/${activeOrderId}/stream`, {
+    const tok = localStorage.getItem("tg_eval_bearer");
+    const streamUrl = tok
+      ? `/api/orders/${activeOrderId}/stream?token=${encodeURIComponent(tok)}`
+      : `/api/orders/${activeOrderId}/stream`;
+    const es = new EventSource(streamUrl, {
       withCredentials: true,
     });
     es.addEventListener("status", () => {
@@ -277,7 +281,7 @@ export function GenieDashboardPage() {
   if (authLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center text-stone-500">
-        Loading session...
+        Starting Twiggy Genie session...
       </div>
     );
   }
@@ -287,19 +291,19 @@ export function GenieDashboardPage() {
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <div className="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
           <Sparkles className="mx-auto h-10 w-10 text-orange-600" />
-          <h2 className="font-display mt-4 text-2xl font-bold text-stone-900">
-            Sign in to order with Twiggy Genie
+          <h2 className="font-display mt-4 text-xl font-bold text-stone-900">
+            Backend connection unavailable
           </h2>
           <p className="mt-2 text-sm text-stone-600">
-            Your dietary profile, allergen guards, and cart are strictly scoped
-            to your authenticated session.
+            {authError || "Could not connect to the Twiggy Genie API server."}
           </p>
-          <Link
-            to="/auth"
+          <button
+            type="button"
+            onClick={() => void fetchMe()}
             className="mt-6 inline-block rounded-xl bg-orange-600 px-6 py-3 text-sm font-semibold text-white hover:bg-orange-700"
           >
-            Sign in or Launch Instant Sandbox
-          </Link>
+            Retry Connection
+          </button>
         </div>
       </div>
     );

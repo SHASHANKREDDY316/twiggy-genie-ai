@@ -7,7 +7,7 @@ import { apiFetch } from "../services/api";
 import { useAuthStore } from "../stores/useAuthStore";
 
 export function ExplorePage() {
-  const { user } = useAuthStore();
+  const { user, loading: authLoading, fetchMe } = useAuthStore();
   const queryClient = useQueryClient();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -65,16 +65,25 @@ export function ExplorePage() {
     }
   };
 
+  if (authLoading) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-stone-500">
+        Starting session...
+      </div>
+    );
+  }
+
   if (!user) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <p className="text-stone-600">Please sign in to explore safe menus.</p>
-        <Link
-          to="/auth"
+        <p className="text-stone-600">Could not reach the backend API.</p>
+        <button
+          type="button"
+          onClick={() => void fetchMe()}
           className="mt-4 inline-block rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white"
         >
-          Sign in
-        </Link>
+          Retry
+        </button>
       </div>
     );
   }

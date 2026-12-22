@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { DIET_LABELS, DIET_TYPES, type DietType } from "@twiggy/shared";
 import { apiFetch } from "../services/api";
 import { useAuthStore } from "../stores/useAuthStore";
 import { RotateCcw, Save } from "lucide-react";
 
 export function ProfilePage() {
-  const { user, fetchMe } = useAuthStore();
+  const { user, loading: authLoading, fetchMe, resetSession } = useAuthStore();
   const navigate = useNavigate();
 
   const [diet, setDiet] = useState<DietType>("veg");
@@ -35,16 +35,25 @@ export function ProfilePage() {
     enabled: Boolean(user),
   });
 
+  if (authLoading) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-stone-500">
+        Loading profile...
+      </div>
+    );
+  }
+
   if (!user) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <p className="text-stone-600">Sign in to manage your dietary profile.</p>
-        <Link
-          to="/auth"
+        <p className="text-stone-600">Could not load profile session.</p>
+        <button
+          type="button"
+          onClick={() => void fetchMe()}
           className="mt-4 inline-block rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white"
         >
-          Sign in
-        </Link>
+          Retry
+        </button>
       </div>
     );
   }
@@ -174,13 +183,23 @@ export function ProfilePage() {
             </div>
           )}
 
-          <button
-            type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700"
-          >
-            <Save className="h-4 w-4" />
-            Save Preferences
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void resetSession()}
+              className="inline-flex items-center gap-2 rounded-xl border border-stone-200 px-4 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              New Isolated Session
+            </button>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700"
+            >
+              <Save className="h-4 w-4" />
+              Save Preferences
+            </button>
+          </div>
         </form>
 
         <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm lg:col-span-5">

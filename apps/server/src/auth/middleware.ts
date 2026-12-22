@@ -109,8 +109,16 @@ export async function requireAuth(
 ): Promise<void> {
   try {
     const authHeader = req.headers.authorization;
-    if (authHeader?.startsWith("Bearer ")) {
-      const user = await resolveBearerTokenUser(authHeader);
+    const streamQueryToken =
+      req.path.endsWith("/stream") && typeof req.query.token === "string"
+        ? `Bearer ${req.query.token}`
+        : undefined;
+    const bearerHeader = authHeader?.startsWith("Bearer ")
+      ? authHeader
+      : streamQueryToken;
+
+    if (bearerHeader) {
+      const user = await resolveBearerTokenUser(bearerHeader);
       if (!user) {
         res.status(401).json({
           error: "UNAUTHORIZED",

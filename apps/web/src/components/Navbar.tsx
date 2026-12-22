@@ -1,11 +1,10 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Sparkles,
   Store,
   PackageCheck,
   User,
   Terminal,
-  LogOut,
   Menu,
   X,
 } from "lucide-react";
@@ -13,9 +12,8 @@ import { useState } from "react";
 import { useAuthStore } from "../stores/useAuthStore";
 
 export function Navbar() {
-  const { user, logout } = useAuthStore();
+  const { user } = useAuthStore();
   const location = useLocation();
-  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
@@ -25,11 +23,6 @@ export function Navbar() {
     { to: "/profile", label: "Profile", icon: User },
     { to: "/developer", label: "MCP / Dev", icon: Terminal },
   ];
-
-  const handleLogout = async () => {
-    await logout();
-    navigate("/");
-  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
@@ -70,28 +63,17 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          {user ? (
-            <>
-              <div className="flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-medium text-stone-700">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <span className="capitalize">{user.profile.diet}</span>
-                <span className="text-stone-300">•</span>
-                <span>{user.profile.city}</span>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-100"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Sign out
-              </button>
-            </>
-          ) : (
+          {user && (
             <Link
-              to="/auth"
-              className="rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700"
+              to="/profile"
+              className="flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-medium text-stone-700 transition hover:border-orange-300 hover:bg-orange-50/50"
             >
-              Sign in / Demo
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="capitalize">{user.profile.diet}</span>
+              <span className="text-stone-300">•</span>
+              <span>{user.profile.city}</span>
+              <span className="text-stone-300">•</span>
+              <span>₹{user.profile.defaultBudgetRupees}</span>
             </Link>
           )}
         </div>
@@ -123,26 +105,6 @@ export function Navbar() {
                 </Link>
               );
             })}
-            {user ? (
-              <button
-                onClick={() => {
-                  setMobileOpen(false);
-                  void handleLogout();
-                }}
-                className="mt-2 flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-sm font-medium text-stone-700"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign out ({user.name})
-              </button>
-            ) : (
-              <Link
-                to="/auth"
-                onClick={() => setMobileOpen(false)}
-                className="mt-2 rounded-xl bg-orange-600 px-4 py-2 text-center text-sm font-semibold text-white"
-              >
-                Sign in / Demo
-              </Link>
-            )}
           </div>
         </div>
       )}
