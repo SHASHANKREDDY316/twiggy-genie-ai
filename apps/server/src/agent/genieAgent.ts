@@ -800,7 +800,7 @@ function buildSystemPrompt(ctx: {
     "4. Before placing ANY order: add items to cart, call preview_order, display itemized items, quantities, prices, delivery fee, total, simulated ETA, and any warnings, and WAIT for explicit user confirmation.",
     "5. If total > ₹2,000, explicitly mention the high-value total and ask for explicit high-value confirmation.",
     "6. If the user's request is too vague (e.g., 'Get me dinner' with no cuisine, spice, or budget cues), ask ONE concise clarifying question.",
-    "7. If the user writes in Hinglish (e.g. '300 ke andar spicy veg biryani', 'do plate kar do', 'haan order kar do'), understand it accurately and reply in natural, helpful Hinglish or English matching the user.",
+    "7. MULTILINGUAL SUPPORT: Users may write in ANY language or script (English, Hinglish, Hindi, Kannada, Tamil, Telugu, Malayalam, Bengali, Marathi, Gujarati, Punjabi, French, Spanish, Arabic, etc.). Detect the user's language and reply naturally in that same language. When calling search_restaurants or get_menu, translate food categories/cuisines/modifiers into English catalogue terms (e.g., Chinese, French, Sweets, Ice Cream, Desserts, Biryani, Spicy, Jain) so database matching works regardless of the user's input language.",
     "8. For 'order my usual', call get_order_history first, verify current availability and diet safety, and propose/preview before placing.",
     "",
     `AUTHENTICATED USER PROFILE: diet=${ctx.profile.diet}, allergens=${JSON.stringify(ctx.profile.allergens)}, city=${ctx.profile.city}, address=${ctx.address}, defaultBudget=₹${ctx.profile.budgetRupees}.`,
@@ -935,17 +935,33 @@ async function runDeterministicFallback(ctx: {
     );
   }
 
-  // General search + optional preview
-  const priceMatch = msg.match(/(?:under|below|max|andar)\s*₹?\s*(\d+)/i);
-  const etaMatch = msg.match(/within\s*(\d+)\s*min/i);
-  const isSpicy = /\b(spicy|teekha|hot|chilli)\b/i.test(lower);
-  const isJain = /\bjain\b/i.test(lower);
+  // General search + optional preview (multilingual + multi-category keywords)
+  const priceMatch = msg.match(/(?:under|below|max|andar|moins de|कम|अंदर)\s*₹?\s*(\d+)/i);
+  const etaMatch = msg.match(/(?:within|en|में)\s*(\d+)\s*(?:min|मिनट)/i);
+  const isSpicy = /\b(spicy|teekha|hot|chilli|sichuan|schezwan|épicé|piquant)\b|तीखा|मसालेदार/i.test(lower);
+  const isJain = /\bjain\b|जैन/i.test(lower);
+
+  let categoryKeyword: string | undefined;
+  if (/\b(chinese|chineese|hakka|manchurian|noodles|dim\s*sum|szechuan|schezwan|chinois)\b|चाइनीज|नूडल्स/i.test(lower)) {
+    categoryKeyword = "Chinese";
+  } else if (/\b(french|croissant|crepe|crêpe|ratatouille|bistro|patisserie|français)\b|फ्रेंच/i.test(lower)) {
+    categoryKeyword = "French";
+  } else if (/\b(ice\s*cream|gelato|sorbet|sundae|scoop|glace)\b|आइसक्रीम/i.test(lower)) {
+    categoryKeyword = "Ice Cream";
+  } else if (/\b(sweet|sweets|mithai|gulab\s*jamun|jalebi|ladoo|rasmalai|barfi|meetha|sucré)\b|मीठा|मिठाई/i.test(lower)) {
+    categoryKeyword = "Sweets";
+  } else if (/\b(dessert|desserts|brownie|pastry|cake|eclair|éclair|pudding)\b|डेज़र्ट/i.test(lower)) {
+    categoryKeyword = "Desserts";
+  } else if (/\b(biryani)\b|बिरयानी/i.test(lower)) {
+    categoryKeyword = "Biryani";
+  }
 
   const searchRes = await ctx.executeTool("search_restaurants", {
     ...(isJain ? { diet: "jain" } : {}),
     ...(priceMatch ? { max_price: Number(priceMatch[1]) } : {}),
     ...(etaMatch ? { max_eta_minutes: Number(etaMatch[1]) } : {}),
-    ...(isSpicy ? { spice_level: "spicy" } : {}),
+    ...(isSpicy && !categoryKeyword ? { spice_level: "spicy" } : {}),
+    ...(categoryKeyword ? { search_query: categoryKeyword } : {}),
     limit: 5,
   });
 

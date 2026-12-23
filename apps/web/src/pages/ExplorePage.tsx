@@ -106,8 +106,36 @@ export function ExplorePage() {
         )}
       </div>
 
+      {/* Category Quick Pills */}
+      <div className="mt-5 flex flex-wrap gap-2">
+        {[
+          { label: "All Categories", value: "" },
+          { label: "Spicy", value: "Spicy" },
+          { label: "Chinese", value: "Chinese" },
+          { label: "French", value: "French" },
+          { label: "Sweets & Mithai", value: "Sweets" },
+          { label: "Ice Cream", value: "Ice Cream" },
+          { label: "Desserts", value: "Desserts" },
+          { label: "Biryani", value: "Biryani" },
+          { label: "Jain", value: "Jain" },
+        ].map((cat) => (
+          <button
+            key={cat.label}
+            type="button"
+            onClick={() => setCuisine(cat.value)}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              cuisine === cat.value
+                ? "bg-orange-600 text-white shadow-xs"
+                : "border border-stone-200 bg-white text-stone-700 hover:border-orange-300 hover:bg-orange-50/50"
+            }`}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
       {/* Filters */}
-      <div className="mt-6 grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-3 grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-6">
         <div className="relative lg:col-span-2">
           <Search className="absolute left-3 top-3 h-4 w-4 text-stone-400" />
           <input

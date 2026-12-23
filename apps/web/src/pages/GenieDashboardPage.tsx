@@ -39,10 +39,21 @@ interface ChatMessage {
 
 const QUICK_PROMPTS = [
   "Find spicy veg food under ₹300 without peanuts",
-  "Make it two",
-  "Order my usual",
+  "Show Chinese noodles or French desserts",
+  "Show sweets and ice cream options",
+  "कुछ मीठा या आइसक्रीम दिखाओ",
+  "Je veux un dessert français sans arachides",
   "Bhai 300 ke andar spicy veg biryani order karna",
   "Yes, place the order",
+];
+
+const VOICE_LANGUAGES = [
+  { code: "en-IN", label: "EN-IN" },
+  { code: "hi-IN", label: "हिन्दी" },
+  { code: "kn-IN", label: "ಕನ್ನಡ" },
+  { code: "ta-IN", label: "தமிழ்" },
+  { code: "te-IN", label: "తెలుగు" },
+  { code: "fr-FR", label: "FR" },
 ];
 
 export function GenieDashboardPage() {
@@ -56,6 +67,7 @@ export function GenieDashboardPage() {
   const [streaming, setStreaming] = useState(false);
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
+  const [voiceLang, setVoiceLang] = useState("en-IN");
   const [ttsEnabled, setTtsEnabled] = useState(false);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
 
@@ -249,7 +261,7 @@ export function GenieDashboardPage() {
     }
     setVoiceNotice(null);
     const rec = new SpeechRec();
-    rec.lang = "en-IN";
+    rec.lang = voiceLang;
     rec.interimResults = false;
     rec.onstart = () => setListening(true);
     rec.onend = () => setListening(false);
@@ -517,6 +529,18 @@ export function GenieDashboardPage() {
               }}
               className="flex items-center gap-2"
             >
+              <select
+                value={voiceLang}
+                onChange={(e) => setVoiceLang(e.target.value)}
+                aria-label="Voice input language"
+                className="h-11 rounded-xl border border-stone-200 bg-stone-50 px-2 text-xs font-medium text-stone-700"
+              >
+                {VOICE_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
               <button
                 type="button"
                 onClick={toggleVoiceInput}
@@ -538,7 +562,7 @@ export function GenieDashboardPage() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask Genie... e.g., 'Find spicy veg food under ₹300 without peanuts'"
+                placeholder="Ask Genie in any language... e.g., 'Chinese noodles', 'French dessert', 'सweets', 'कुछ तीखा'"
                 className="h-11 flex-1 rounded-xl border border-stone-300 px-4 text-sm outline-none focus:border-orange-500"
               />
               <button
