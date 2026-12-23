@@ -1,0 +1,12 @@
+.pgdata
+.env
+.env.*
+docker-compose.yml
+apps/server/Dockerfile
+apps/web/Dockerfile
+tests
+test-results
+playwright-report
+evals
+pixel_reveal.py
+*.zip
