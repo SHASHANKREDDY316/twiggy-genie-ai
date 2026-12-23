@@ -3,8 +3,20 @@
 @layer base {
   body {
     font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #fffbf7;
+    color: #1c1917;
   }
-  h1, h2, h3, .font-display {
+  h1, h2, h3, h4, .font-display {
     font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   }
+}
+
+.bg-pastel-canvas {
+  background-color: #fffbf7;
+  background-image:
+    radial-gradient(at 8% 6%, rgba(255, 214, 186, 0.48) 0px, transparent 48%),
+    radial-gradient(at 92% 10%, rgba(255, 205, 222, 0.42) 0px, transparent 45%),
+    radial-gradient(at 82% 88%, rgba(216, 243, 220, 0.42) 0px, transparent 48%),
+    radial-gradient(at 15% 82%, rgba(232, 221, 255, 0.36) 0px, transparent 46%);
+  background-attachment: fixed;
 }

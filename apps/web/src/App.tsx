@@ -27,7 +27,7 @@ function AppShell() {
   }, [fetchMe]);
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="bg-pastel-canvas min-h-screen text-stone-900">
       <Navbar />
       <main>
         <Routes>

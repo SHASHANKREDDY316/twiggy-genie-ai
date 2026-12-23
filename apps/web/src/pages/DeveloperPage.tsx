@@ -49,27 +49,27 @@ export function DeveloperPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-orange-100 bg-gradient-to-r from-violet-50/90 via-rose-50/75 to-amber-50/85 p-6 shadow-sm backdrop-blur-md">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600">
-            <Server className="h-4 w-4" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-violet-700">
+            <Server className="h-3.5 w-3.5" />
             Streamable HTTP MCP Server
           </div>
-          <h1 className="font-display mt-1 text-2xl font-bold text-stone-900">
+          <h1 className="font-display mt-2 text-2xl font-bold text-stone-900">
             Twiggy Genie Developer &amp; MCP Docs
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            Endpoint: <code className="rounded bg-stone-100 px-2 py-0.5 font-mono text-xs">{mcpEndpoint}</code>
+            Endpoint: <code className="rounded-lg border border-orange-200/60 bg-white/80 px-2.5 py-0.5 font-mono text-xs text-stone-800">{mcpEndpoint}</code>
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-xs">
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-2.5 text-xs shadow-2xs">
           <Activity className="h-4 w-4 text-emerald-600" />
-          <span className="font-semibold text-stone-800">
+          <span className="font-semibold text-emerald-950">
             API: {String(health?.status ?? "checking...")}
           </span>
           {health?.catalogue ? (
-            <span className="text-stone-500">
+            <span className="text-emerald-700">
               • {String((health.catalogue as any).restaurants)} restaurants /{" "}
               {String((health.catalogue as any).dishes)} dishes
             </span>
@@ -78,7 +78,7 @@ export function DeveloperPage() {
       </div>
 
       {/* Eval Token Generator */}
-      <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+      <div className="rounded-3xl border border-orange-100 bg-white/90 p-6 shadow-sm backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-bold text-stone-900">
@@ -92,7 +92,7 @@ export function DeveloperPage() {
           <button
             type="button"
             onClick={generateTestToken}
-            className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition hover:brightness-105"
           >
             <KeyRound className="h-4 w-4" />
             Generate Isolated Eval Token
@@ -113,7 +113,7 @@ export function DeveloperPage() {
           </div>
         )}
 
-        <pre className="mt-4 overflow-x-auto rounded-2xl bg-stone-900 p-4 text-xs text-stone-100">
+        <pre className="mt-4 overflow-x-auto rounded-2xl border border-violet-500/20 bg-stone-900 p-4 text-xs text-amber-50">
 {`import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 
 const transport = new StreamableHTTPClientTransport(new URL("${mcpEndpoint}"), {
@@ -126,19 +126,19 @@ const { tools } = await client.listTools();`}
       </div>
 
       {/* Tools Table */}
-      <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
-        <div className="border-b border-stone-100 px-6 py-4">
+      <div className="overflow-hidden rounded-3xl border border-orange-100 bg-white/90 shadow-sm backdrop-blur-md">
+        <div className="border-b border-orange-100 bg-gradient-to-r from-orange-50/70 to-rose-50/60 px-6 py-4">
           <h2 className="font-display text-lg font-bold text-stone-900">
             Exposed MCP Tools (8 Required)
           </h2>
         </div>
-        <div className="divide-y divide-stone-100">
+        <div className="divide-y divide-orange-100/70">
           {MCP_TOOLS.map((t) => (
             <div
               key={t.name}
-              className="flex flex-col gap-1 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-1 px-6 py-3.5 transition hover:bg-orange-50/40 sm:flex-row sm:items-center sm:justify-between"
             >
-              <code className="font-mono text-xs font-bold text-orange-700">
+              <code className="inline-block w-fit rounded-lg bg-violet-50 px-2.5 py-1 font-mono text-xs font-bold text-violet-700">
                 {t.name}
               </code>
               <span className="text-xs text-stone-600">{t.desc}</span>
