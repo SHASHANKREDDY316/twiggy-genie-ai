@@ -1,4 +1,4 @@
-name: CI Validation & Security Checks
+﻿name: CI Validation & Security Checks
 
 on:
   push:
@@ -48,6 +48,9 @@ jobs:
           npm run db:generate
           npx prisma db push --schema=prisma/schema.prisma
 
+      - name: Build shared package
+        run: npm --workspace=@twiggy/shared run build
+
       - name: Seed test fixtures
         run: npm run db:seed -- --fixtures
 
@@ -65,3 +68,4 @@ jobs:
 
       - name: Run Automated Safety Evaluations
         run: npm run eval
+
