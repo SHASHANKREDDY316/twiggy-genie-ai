@@ -950,8 +950,20 @@ async function runDeterministicFallback(ctx: {
     categoryKeyword = "Ice Cream";
   } else if (/\b(sweet|sweets|mithai|gulab\s*jamun|jalebi|ladoo|rasmalai|barfi|meetha|sucré)\b|मीठा|मिठाई/i.test(lower)) {
     categoryKeyword = "Sweets";
-  } else if (/\b(dessert|desserts|brownie|pastry|cake|eclair|éclair|pudding)\b|डेज़र्ट/i.test(lower)) {
+  } else if (/\b(dessert|desserts|brownie|pastry|cake|eclair|éclair|pudding|tiramisu|cheesecake)\b|डेज़र्ट/i.test(lower)) {
     categoryKeyword = "Desserts";
+  } else if (/\b(italian|pizza|pasta|margherita|arrabbiata|penne)\b|पिज़्ज़ा|पास्ता/i.test(lower)) {
+    categoryKeyword = "Italian";
+  } else if (/\b(burger|burgers|mexican|taco|burrito|fries)\b|बर्गर/i.test(lower)) {
+    categoryKeyword = "Burgers";
+  } else if (/\b(healthy|salad|quinoa|avocado|bowl)\b|सलाद/i.test(lower)) {
+    categoryKeyword = "Healthy";
+  } else if (/\b(street\s*food|chaat|pani\s*puri|pav\s*bhaji|tikki|kathi\s*roll)\b|चाट/i.test(lower)) {
+    categoryKeyword = "Street Food";
+  } else if (/\b(beverage|beverages|chai|tea|coffee|juice|lassi|falooda|shake|frappe)\b|चाय|कॉफी|जूस/i.test(lower)) {
+    categoryKeyword = "Beverages";
+  } else if (/\b(dosa|idli|vada|south\s*indian)\b|डोसा|इडली/i.test(lower)) {
+    categoryKeyword = "South Indian";
   } else if (/\b(biryani)\b|बिरयानी/i.test(lower)) {
     categoryKeyword = "Biryani";
   }

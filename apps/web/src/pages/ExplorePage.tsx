@@ -11,6 +11,7 @@ export function ExplorePage() {
   const queryClient = useQueryClient();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [cityFilter, setCityFilter] = useState("all");
   const [cuisine, setCuisine] = useState("");
   const [diet, setDiet] = useState<DietType | "">("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -22,6 +23,8 @@ export function ExplorePage() {
   const [cartFeedback, setCartFeedback] = useState<string | null>(null);
 
   const params = new URLSearchParams();
+  params.set("limit", "50");
+  if (cityFilter) params.set("city", cityFilter);
   if (searchQuery) params.set("search_query", searchQuery);
   if (cuisine) params.set("cuisine", cuisine);
   if (diet) params.set("diet", diet);
@@ -98,7 +101,7 @@ export function ExplorePage() {
           <p className="mt-1 text-sm text-stone-500">
             Showing verified dishes compatible with your{" "}
             <span className="font-semibold capitalize">{user.profile.diet}</span>{" "}
-            profile in {user.profile.city}.
+            profile ({cityFilter === "all" ? "All 6 Cities" : cityFilter}).
           </p>
         </div>
         {data?.etaDisclaimer && (
@@ -113,10 +116,17 @@ export function ExplorePage() {
           { label: "Spicy", value: "Spicy" },
           { label: "Chinese", value: "Chinese" },
           { label: "French", value: "French" },
+          { label: "Italian & Pizza", value: "Italian" },
+          { label: "Burgers & Mexican", value: "Burgers" },
+          { label: "Healthy & Salads", value: "Healthy" },
+          { label: "Street Food", value: "Street Food" },
           { label: "Sweets & Mithai", value: "Sweets" },
           { label: "Ice Cream", value: "Ice Cream" },
-          { label: "Desserts", value: "Desserts" },
+          { label: "Desserts & Bakery", value: "Desserts" },
+          { label: "Beverages & Chai", value: "Beverages" },
           { label: "Biryani", value: "Biryani" },
+          { label: "South Indian", value: "South Indian" },
+          { label: "North Indian", value: "North Indian" },
           { label: "Jain", value: "Jain" },
         ].map((cat) => (
           <button
@@ -135,7 +145,7 @@ export function ExplorePage() {
       </div>
 
       {/* Filters */}
-      <div className="mt-3 grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-3 grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-7">
         <div className="relative lg:col-span-2">
           <Search className="absolute left-3 top-3 h-4 w-4 text-stone-400" />
           <input
@@ -146,6 +156,21 @@ export function ExplorePage() {
             className="w-full rounded-xl border border-stone-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-orange-500"
           />
         </div>
+        <select
+          value={cityFilter}
+          onChange={(e) => setCityFilter(e.target.value)}
+          aria-label="City filter"
+          className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+        >
+          <option value="all">All 6 Cities</option>
+          <option value={user.profile.city}>My City ({user.profile.city})</option>
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Chennai">Chennai</option>
+          <option value="Pune">Pune</option>
+        </select>
         <input
           type="text"
           value={cuisine}

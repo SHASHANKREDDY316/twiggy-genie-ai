@@ -128,10 +128,7 @@ export async function searchRestaurantsForUser(
   const { profile } = await getUserProfileOrThrow(userId);
   const effectiveDiet = resolveEffectiveDiet(profile.diet, input.diet);
   const effectiveAllergens = mergeAllergens(profile.allergens, input.allergens);
-  const targetCity =
-    input.city && input.city.toLowerCase() !== "all"
-      ? input.city
-      : profile.city;
+  const targetCity = input.city ? input.city : profile.city;
   const maxPricePaise =
     input.max_price !== undefined ? rupeesToPaise(input.max_price) : undefined;
   const onlyOpen = input.only_open ?? true;
