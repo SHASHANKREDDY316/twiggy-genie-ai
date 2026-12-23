@@ -325,6 +325,7 @@ export function ExplorePage() {
               </div>
               <button
                 type="button"
+                aria-label="Close menu"
                 onClick={() => setSelectedRestaurantId(null)}
                 className="rounded-xl bg-stone-100 p-1.5 text-stone-500 hover:bg-rose-50 hover:text-rose-600"
               >

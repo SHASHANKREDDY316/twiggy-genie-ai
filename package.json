@@ -22,11 +22,13 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:security": "vitest run tests/security",
+    "test:e2e": "playwright test",
     "eval": "tsx evals/run-evals.ts",
     "mcp:demo": "tsx scripts/mcp-client-demo.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.13.10",
     "embedded-postgres": "^18.7.0-beta.19",
     "eslint": "^9.22.0",

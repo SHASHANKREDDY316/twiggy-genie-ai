@@ -108,14 +108,14 @@ npm run dev:web      # Starts Vite dev server on http://localhost:5173
 
 ---
 
-## Disposable Demo Account Credentials
+## Evaluator & User Session Access
 
-For local testing only (created by `prisma/seed.ts`):
+The web app automatically provisions an isolated session via `POST /api/eval/token` on first visit (no login wall for evaluators), while `/api/auth/signup`, `/api/auth/login`, `/api/auth/logout`, and `Authorization: Bearer` tokens remain enforced for all user/MCP isolation.
+
+For direct backend login testing (`prisma/seed.ts`):
 - **Email:** `demo@twiggygenie.dev`
 - **Password:** `DemoPass123!`
 - **Profile:** `veg`, allergens `["peanuts"]`, city `Bengaluru`, default budget `₹500`
-
-*(Alternatively, use the **Instant Isolated Sandbox Session** button on `/auth`, which calls `POST /api/eval/token`.)*
 
 ---
 
@@ -182,6 +182,7 @@ npm run build              # Production build of shared, server, and web
 npm run test:unit          # Unit tests (guardrails, money, ETA, state machine, importer)
 npm run test:integration   # End-to-end API + Streamable HTTP MCP client tests (requires DATABASE_URL)
 npm run test:security      # Cross-user isolation, replay, high-value, prompt injection tests (requires DATABASE_URL)
+npm run test:e2e           # Playwright end-to-end browser verification (requires Playwright)
 npm run eval               # Runs official intents (if present in datasets/) + 15 adversarial safety cases
 ```
 
