@@ -200,13 +200,14 @@ Evaluation outputs are written to `evals/results/eval-report.json` and `evals/re
 | M4 Genie AI Agent | Implemented | `@google/genai` Interactions API + SSE streaming + confirmation gate |
 | M5 Deterministic Guardrails | Implemented & Unit Tested | Veg/Jain/Eggetarian, allergen aliases, unverified conservative block, prompt injection stripping |
 | M6 Automated Evaluations | Implemented | 15 adversarial cases + automatic loader for 40 official intents |
+| E2E Browser Tests | Tested (Desktop + Mobile) | Playwright suite in `tests/e2e/twiggy-genie.spec.ts` passing against seeded DB |
 | G1 Streaming & Tool Trace | Implemented | Real MCP call start/result/duration streaming |
 | G2 Preference Memory ("usual") | Implemented | Backed by `OrderHistory` table |
 | G3 Live Order Tracking (SSE) | Implemented | Durable progression + `/api/orders/:id/stream` |
-| Bonus A Hinglish Support | Implemented | Prompted & supported in Genie agent + confirmation intent parser |
+| Bonus A Hinglish & Multilingual | Implemented | Prompted & supported across Genie agent + voice language selector |
 | Bonus B Voice Ordering | Implemented | Browser `SpeechRecognition` + optional `speechSynthesis` with graceful fallback |
-| Official Dataset Import | Ready / Awaiting Files | Official JSON/CSV files not yet placed in `datasets/` |
-| Cloud Deployment | Not Yet Deployed | Ready for Neon/Supabase + Render/Railway + Vercel once credentials are set |
+| Official Dataset Import | Ready / Awaiting Files | Official JSON/CSV files not yet placed in `datasets/`; Supabase seeded with 24 fixture restaurants & 73 dishes |
+| Cloud Deployment | Ready (`vercel.json` + `api/index.mjs`) | Single-origin Vercel + Supabase configured; awaiting `vercel --prod` + env vars |
 
 ---
 
@@ -228,12 +229,18 @@ This project was built by solo participant **SHASHANKREDDY316** with AI engineer
 
 ## Deployment Guide
 
-1. **PostgreSQL (Neon or Supabase):** Provision a PostgreSQL instance, copy `DATABASE_URL`, run `npx prisma migrate deploy`, then `npm run dataset:import`.
+### Option A — Unified Vercel + Supabase (Recommended)
+1. **PostgreSQL (Supabase):** Provision a PostgreSQL instance, run `npx prisma migrate deploy`, and run `npm run dataset:import` (or `npm run db:seed -- --fixtures`).
+2. **Vercel (`vercel.json` + `api/index.mjs`):**
+   - Serves both `apps/web/dist` (Vite SPA) and `apps/server` (`/api/*`, `/mcp`, `/health`) under one HTTPS origin.
+   - Set production env vars (`DATABASE_URL`, `GEMINI_API_KEY`, `JWT_SECRET`, `COOKIE_SECRET`) and run `npx vercel --prod`.
+
+### Option B — Split Hosting (Render/Railway + Vercel)
+1. **PostgreSQL (Neon or Supabase):** Provision PostgreSQL, copy `DATABASE_URL`, run `npx prisma migrate deploy`, then `npm run dataset:import`.
 2. **Backend + MCP (Render or Railway):**
    - Build command: `npm install && npm run db:generate && npm --workspace=@twiggy/shared run build && npm --workspace=@twiggy/server run build`
    - Start command: `npm --workspace=@twiggy/server run start`
    - Env vars: `DATABASE_URL`, `JWT_SECRET`, `COOKIE_SECRET`, `GEMINI_API_KEY`, `FRONTEND_ORIGIN=https://YOUR_FRONTEND_DOMAIN`, `NODE_ENV=production`
 3. **Frontend (Vercel):**
-   - Root directory: `apps/web` (or workspace build)
    - Build command: `npm --workspace=@twiggy/shared run build && npm --workspace=@twiggy/web run build`
    - Env vars: `VITE_API_BASE_URL=https://YOUR_BACKEND_DOMAIN`
