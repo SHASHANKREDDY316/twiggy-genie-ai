@@ -1,4 +1,4 @@
-﻿name: CI Validation & Security Checks
+name: CI Validation & Security Checks
 
 on:
   push:
@@ -52,7 +52,9 @@ jobs:
         run: npm --workspace=@twiggy/shared run build
 
       - name: Seed test fixtures
-        run: npm run db:seed -- --fixtures
+        run: |
+          npm --workspace=@twiggy/shared run build
+          npm run db:seed -- --fixtures
 
       - name: Lint
         run: npm run lint
