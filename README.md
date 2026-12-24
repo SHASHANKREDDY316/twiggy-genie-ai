@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-**Twiggy Genie** is an intelligent food-ordering platform built for the **AccioJob India AI Open 2026 (Round 2 — AI Engineer Build)**. It combines a deterministic PostgreSQL commerce backend, an authenticated Streamable HTTP Model Context Protocol (MCP) server at `/mcp`, a conversational Gemini tool-calling AI agent, and a modern React web interface.
+**Twiggy Genie** is an intelligent food-ordering platform,it combines a deterministic PostgreSQL commerce backend, an authenticated Streamable HTTP Model Context Protocol (MCP) server at `/mcp`, a conversational Gemini tool-calling AI agent, and a modern React web interface.
 
 ---
 
