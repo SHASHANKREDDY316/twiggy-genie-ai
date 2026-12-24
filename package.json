@@ -10,8 +10,8 @@
   "scripts": {
     "dev:server": "npm --workspace=@twiggy/server run dev",
     "dev:web": "npm --workspace=@twiggy/web run dev",
-    "build": "npm --workspace=@twiggy/shared run build && npm --workspace=@twiggy/server run build && npm --workspace=@twiggy/web run build",
-    "typecheck": "npm --workspace=@twiggy/shared run typecheck && npm --workspace=@twiggy/server run typecheck && npm --workspace=@twiggy/web run typecheck",
+    "build": "npm run db:generate && npm --workspace=@twiggy/shared run build && npm --workspace=@twiggy/server run build && npm --workspace=@twiggy/web run build",
+    "typecheck": "npm --workspace=@twiggy/shared run build && npm --workspace=@twiggy/server run typecheck && npm --workspace=@twiggy/web run typecheck",
     "lint": "eslint packages apps tests evals scripts --ext .ts,.tsx",
     "db:generate": "prisma generate --schema=prisma/schema.prisma",
     "db:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
