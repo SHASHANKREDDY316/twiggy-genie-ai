@@ -16,7 +16,7 @@ import {
   Star,
   Plus,
 } from "lucide-react";
-import { apiFetch, streamGenieChat } from "../services/api";
+import { apiFetch, apiUrl, streamGenieChat } from "../services/api";
 import { useAuthStore } from "../stores/useAuthStore";
 import { CartPanel, type CartData } from "../components/CartPanel";
 
@@ -98,9 +98,11 @@ export function GenieDashboardPage() {
   useEffect(() => {
     if (!activeOrderId) return;
     const tok = localStorage.getItem("tg_eval_bearer");
-    const streamUrl = tok
-      ? `/api/orders/${activeOrderId}/stream?token=${encodeURIComponent(tok)}`
-      : `/api/orders/${activeOrderId}/stream`;
+    const streamUrl = apiUrl(
+      tok
+        ? `/api/orders/${activeOrderId}/stream?token=${encodeURIComponent(tok)}`
+        : `/api/orders/${activeOrderId}/stream`,
+    );
     const es = new EventSource(streamUrl, {
       withCredentials: true,
     });

@@ -28,19 +28,46 @@ export function createApp() {
     .filter(Boolean);
 
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin) return callback(null, true);
-        if (
-          allowedOrigins.includes(origin) ||
-          allowedOrigins.includes("*") ||
-          env.nodeEnv === "test"
-        ) {
-          return callback(null, true);
-        }
-        return callback(new Error(`Origin ${origin} not allowed by CORS`));
-      },
-      credentials: true,
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      if (!origin) {
+        callback(null, { origin: true, credentials: true });
+        return;
+      }
+
+      const forwardedHost = req.headers["x-forwarded-host"];
+      const hostHeader =
+        (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) ||
+        req.headers.host;
+      const protoHeader = req.headers["x-forwarded-proto"];
+      const proto =
+        (Array.isArray(protoHeader) ? protoHeader[0] : protoHeader) || "https";
+
+      const vercelHosts = [
+        process.env.VERCEL_URL,
+        process.env.VERCEL_BRANCH_URL,
+        process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      ].filter((v): v is string => Boolean(v));
+
+      const sameOrigin =
+        Boolean(
+          hostHeader &&
+            (origin === `${proto}://${hostHeader}` ||
+              origin === `https://${hostHeader}` ||
+              origin === `http://${hostHeader}`),
+        ) || vercelHosts.some((h) => origin === `https://${h}`);
+
+      if (
+        sameOrigin ||
+        allowedOrigins.includes(origin) ||
+        allowedOrigins.includes("*") ||
+        env.nodeEnv === "test"
+      ) {
+        callback(null, { origin: true, credentials: true });
+        return;
+      }
+
+      callback(new Error(`Origin ${origin} not allowed by CORS`));
     }),
   );
 

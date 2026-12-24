@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ACTIVE_ORDER_PROGRESSION } from "@twiggy/shared";
-import { apiFetch } from "../services/api";
+import { apiFetch, apiUrl } from "../services/api";
 import { useAuthStore } from "../stores/useAuthStore";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 
@@ -30,9 +30,11 @@ export function OrdersPage() {
     if (status === "DELIVERED" || status === "CANCELLED") return;
 
     const tok = localStorage.getItem("tg_eval_bearer");
-    const streamUrl = tok
-      ? `/api/orders/${String(activeOrder.orderId)}/stream?token=${encodeURIComponent(tok)}`
-      : `/api/orders/${String(activeOrder.orderId)}/stream`;
+    const streamUrl = apiUrl(
+      tok
+        ? `/api/orders/${String(activeOrder.orderId)}/stream?token=${encodeURIComponent(tok)}`
+        : `/api/orders/${String(activeOrder.orderId)}/stream`,
+    );
     const es = new EventSource(streamUrl, {
       withCredentials: true,
     });
