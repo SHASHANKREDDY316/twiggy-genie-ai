@@ -78,19 +78,33 @@ export function createApp() {
     let dbOk = false;
     let restaurantCount = 0;
     let dishCount = 0;
+    let dbError: string | undefined;
     try {
       await prisma.$queryRaw`SELECT 1`;
       dbOk = true;
       restaurantCount = await prisma.restaurant.count();
       dishCount = await prisma.dish.count();
-    } catch {
+    } catch (err) {
       dbOk = false;
+      console.error("[health] Database check failed:", err);
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code?: unknown }).code)
+          : undefined;
+      const rawMsg = err instanceof Error ? err.message : String(err);
+      const sanitizedMsg = rawMsg
+        .replace(/postgres(?:ql)?:\/\/\S+/gi, "[REDACTED_DB_URL]")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 200);
+      dbError = code ? `${code}: ${sanitizedMsg}` : sanitizedMsg;
     }
 
     res.status(dbOk ? 200 : 503).json({
       status: dbOk ? "ok" : "degraded",
       service: "twiggy-genie-server",
       database: dbOk ? "connected" : "disconnected",
+      ...(dbError ? { dbError } : {}),
       catalogue: {
         restaurants: restaurantCount,
         dishes: dishCount,
@@ -126,6 +140,7 @@ export function createApp() {
       });
       return;
     }
+    console.error("[server] Unhandled error:", err);
     const message =
       env.nodeEnv === "production"
         ? "Internal server error."
